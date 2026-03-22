@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Wynn $400 NLH - Tournament Companion</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2129;
+  --border: #30363d;
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --green: #238636;
+  --green-bright: #2ea043;
+  --yellow: #9e6a03;
+  --yellow-bright: #d29922;
+  --blue: #1f6feb;
+  --blue-bright: #388bfd;
+  --fold: #21262d;
+  --red: #f85149;
+  --accent: #f0883e;
+  --purple: #8957e5;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow-x: hidden;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input[type="number"] {
+  font-family: inherit;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ===== SECTIONS ===== */
+.section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.section-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+/* ===== START SCREEN ===== */
+#startScreen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 20px;
+  text-align: center;
+}
+#startScreen h1 {
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--accent), var(--yellow-bright));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#startScreen .subtitle {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-bottom: 32px;
+}
+#startScreen .info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 32px;
+}
+.info-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.info-card .label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+.info-card .value {
+  font-size: 20px;
+  font-weight: 700;
+}
+.start-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--green), var(--green-bright));
+  border-radius: 12px;
+  margin-bottom: 12px;
+  transition: transform 0.1s;
+}
+.start-btn:active { transform: scale(0.97); }
+.resume-btn {
+  width: 100%;
+  max-width: 320px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+/* ===== MAIN APP ===== */
+#app { display: none; }
+
+/* ===== TIMER ===== */
+.timer-section {
+  background: var(--surface);
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.timer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+.level-info .level-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.level-info .level-number {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 2px 0;
+}
+.level-info .blinds {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.timer-display {
+  text-align: right;
+}
+.timer-display .time {
+  font-size: 36px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.timer-display .time.warning { color: var(--red); }
+.timer-display .time.on-break { color: var(--purple); }
+.timer-display .status-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--green-bright);
+  border-radius: 2px;
+  transition: width 1s linear;
+}
+.progress-fill.warning { background: var(--red); }
+.progress-fill.on-break { background: var(--purple); }
+.timer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.next-level {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.next-level span { color: var(--text); font-weight: 600; }
+.timer-controls {
+  display: flex;
+  gap: 6px;
+}
+.timer-btn {
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: background 0.15s;
+}
+.timer-btn:active { background: var(--border); }
+.timer-btn.pause { border-color: var(--yellow); color: var(--yellow-bright); }
+.timer-btn.resume { border-color: var(--green); color: var(--green-bright); }
+
+/* ===== BREAK OVERLAY ===== */
+.break-banner {
+  display: none;
+  background: linear-gradient(135deg, #2d1b69, #1a1040);
+  padding: 8px 14px;
+  text-align: center;
+  border-bottom: 1px solid var(--purple);
+}
+.break-banner.visible { display: block; }
+.break-banner .break-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--purple);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.break-tips {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+/* ===== STACK INPUT ===== */
+.stack-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.stack-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.stack-input-row label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+.stack-input {
+  flex: 1;
+  padding: 10px 12px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stack-input:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+.stack-stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.stat {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.stat strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.phase-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.phase-opening { background: var(--green); color: #fff; }
+.phase-build { background: var(--blue); color: #fff; }
+.phase-grind { background: var(--yellow); color: #fff; }
+.phase-push { background: var(--accent); color: #fff; }
+.phase-desperate { background: var(--red); color: #fff; }
+
+/* ===== STRATEGY TIPS ===== */
+.tips-section {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.tip-list {
+  list-style: none;
+}
+.tip-list li {
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 3px 0;
+  padding-left: 16px;
+  position: relative;
+  color: var(--text);
+}
+.tip-list li::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+  font-weight: 700;
+}
+.raise-size {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--green-bright);
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: rgba(35, 134, 54, 0.1);
+  border-radius: 6px;
+  border: 1px solid rgba(35, 134, 54, 0.2);
+}
+
+/* ===== HAND CHART ===== */
+.chart-section {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.position-tabs {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  overflow-x: auto;
+}
+.pos-tab {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.pos-tab.active {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.pos-tab:active { transform: scale(0.95); }
+.hand-grid-wrapper {
+  overflow-x: auto;
+  padding: 0 2px;
+}
+.hand-grid {
+  display: grid;
+  grid-template-columns: 18px repeat(13, 1fr);
+  grid-template-rows: 18px repeat(13, 1fr);
+  gap: 1px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.grid-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.grid-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.5px;
+  font-weight: 600;
+  border-radius: 2px;
+  color: rgba(255,255,255,0.85);
+  min-width: 0;
+  min-height: 0;
+  line-height: 1;
+}
+.grid-cell.action-0 { background: var(--fold); color: rgba(255,255,255,0.25); }
+.grid-cell.action-1 { background: var(--green); }
+.grid-cell.action-2 { background: var(--yellow); }
+.grid-cell.action-3 { background: var(--blue); }
+.chart-legend {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.legend-dot.open { background: var(--green); }
+.legend-dot.call { background: var(--yellow); }
+.legend-dot.threebet { background: var(--blue); }
+.legend-dot.fold { background: var(--fold); }
+
+/* ===== CBET GUIDE ===== */
+.cbet-section {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.cbet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cbet-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+.cbet-card .cbet-type {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.cbet-card .cbet-size {
+  font-size: 16px;
+  font-weight: 800;
+}
+.cbet-card .cbet-freq {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.cbet-dry .cbet-type { color: var(--green-bright); }
+.cbet-dry .cbet-size { color: var(--green-bright); }
+.cbet-wet .cbet-type { color: var(--red); }
+.cbet-wet .cbet-size { color: var(--red); }
+
+/* ===== QUICK REF ===== */
+.quickref {
+  padding: 10px 14px;
+  padding-bottom: 24px;
+}
+.quickref-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 11px;
+  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+}
+.quickref-row:last-child { border-bottom: none; }
+.quickref-label { color: var(--text-dim); }
+.quickref-value { color: var(--text); font-weight: 600; text-align: right; }
+
+/* ===== SET LEVEL MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.visible {
+  display: flex;
+}
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+  max-width: 340px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.modal h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.level-btn {
+  padding: 10px 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.level-btn.current {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.level-btn:active {
+  background: var(--border);
+}
+.modal-close {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-dim);
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+/* ===== MAIN TABS ===== */
+.main-tabs {
+  display: flex;
+  border-bottom: 2px solid var(--border);
+}
+.main-tab {
+  flex: 1;
+  padding: 10px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  background: var(--bg);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+}
+.main-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.main-tab:active { opacity: 0.8; }
+.tab-content { display: block; }
+
+/* ===== MODE TOGGLE ===== */
+.mode-toggle {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  background: var(--bg);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.mode-btn {
+  flex: 1;
+  padding: 7px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-dim);
+  background: transparent;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.mode-btn.active {
+  color: #fff;
+  background: var(--green);
+}
+.mode-btn[data-mode="3bet"].active {
+  background: var(--blue);
+}
+.mode-btn:active { transform: scale(0.97); }
+.mode-context {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 6px;
+  min-height: 14px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (min-width: 420px) {
+  .grid-cell { font-size: 8.5px; }
+  .hand-grid { grid-template-columns: 22px repeat(13, 1fr); grid-template-rows: 22px repeat(13, 1fr); }
+}
+@media (min-width: 500px) {
+  .grid-cell { font-size: 10px; }
+  .hand-grid { grid-template-columns: 26px repeat(13, 1fr); grid-template-rows: 26px repeat(13, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== START SCREEN ===== -->
+<div id="startScreen">
+  <h1>Wynn $400 NLH</h1>
+  <div class="subtitle">Tournament Companion</div>
+  <div class="info-grid">
+    <div class="info-card">
+      <div class="label">Buy-in</div>
+      <div class="value">$400</div>
+    </div>
+    <div class="info-card">
+      <div class="label">Starting</div>
+      <div class="value">30K</div>
+    </div>
+    <div class="info-card">
+      <div class="label">Levels</div>
+      <div class="value">30 min</div>
+    </div>
+    <div class="info-card">
+      <div class="label">Ante</div>
+      <div class="value">BBA</div>
+    </div>
+  </div>
+  <button class="start-btn" onclick="startTournament()">Start Tournament</button>
+  <button class="resume-btn" id="resumeBtn" style="display:none" onclick="resumeTournament()">Resume Previous Session</button>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="app">
+  <!-- Timer -->
+  <div class="timer-section">
+    <div class="timer-top">
+      <div class="level-info">
+        <div class="level-label" id="levelLabel">Level</div>
+        <div class="level-number" id="levelNumber">1</div>
+        <div class="blinds" id="blindsDisplay">100 / 200 (200)</div>
+      </div>
+      <div class="timer-display">
+        <div class="status-label" id="timerStatus">Running</div>
+        <div class="time" id="timerTime">30:00</div>
+      </div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:100%"></div>
+    </div>
+    <div class="timer-bottom">
+      <div class="next-level" id="nextLevelDisplay">Next: <span>200 / 300 (300)</span></div>
+      <div class="timer-controls">
+        <button class="timer-btn pause" id="pauseBtn" onclick="togglePause()">Pause</button>
+        <button class="timer-btn" onclick="showSetLevel()">Set Lvl</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Break Banner -->
+  <div class="break-banner" id="breakBanner">
+    <div class="break-text" id="breakText">Break Time</div>
+    <div class="break-tips" id="breakTips">Hydrate. Eat something. Stretch. Review strategy for next phase.</div>
+  </div>
+
+  <!-- Stack Input -->
+  <div class="stack-section">
+    <div class="stack-input-row">
+      <label>Stack</label>
+      <input type="number" class="stack-input" id="stackInput" value="30000" inputmode="numeric" pattern="[0-9]*" onfocus="this.select()">
+    </div>
+    <div class="stack-stats">
+      <div class="stat"><strong id="bbCount">150.0</strong> BB</div>
+      <div class="stat">Orbit: <strong id="orbitCost">500</strong></div>
+      <div class="stat" id="phaseContainer"><span class="phase-badge phase-opening" id="phaseBadge">OPENING</span></div>
+    </div>
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="main-tabs">
+    <button class="main-tab active" data-tab="charts" onclick="switchTab('charts')">Charts</button>
+    <button class="main-tab" data-tab="strategy" onclick="switchTab('strategy')">Strategy</button>
+  </div>
+
+  <!-- TAB: Charts -->
+  <div class="tab-content" id="tabCharts">
+    <div class="chart-section">
+      <div class="mode-toggle" id="modeToggle">
+        <button class="mode-btn active" data-mode="open" onclick="setMode('open')">First In</button>
+        <button class="mode-btn" data-mode="3bet" onclick="setMode('3bet')">vs Raise</button>
+      </div>
+      <div class="mode-context" id="modeContext"></div>
+      <div class="position-tabs" id="positionTabs"></div>
+      <div class="hand-grid-wrapper">
+        <div class="hand-grid" id="handGrid"></div>
+      </div>
+      <div class="chart-legend" id="chartLegend">
+        <div class="legend-item"><div class="legend-dot open"></div>Open/Shove</div>
+        <div class="legend-item"><div class="legend-dot call"></div>Call/Flat</div>
+        <div class="legend-item"><div class="legend-dot threebet"></div>3-Bet</div>
+        <div class="legend-item"><div class="legend-dot fold"></div>Fold</div>
+      </div>
+      <div class="raise-size" id="raiseSize" style="margin: 8px 6px 0;">Open to 500 (2.5x)</div>
+    </div>
+  </div>
+
+  <!-- TAB: Strategy -->
+  <div class="tab-content" id="tabStrategy" style="display:none">
+    <!-- Strategy Tips -->
+    <div class="tips-section">
+      <div class="section-title">Strategy</div>
+      <ul class="tip-list" id="tipList"></ul>
+    </div>
+
+    <!-- C-Bet Guide -->
+    <div class="cbet-section">
+      <div class="section-title">C-Bet Guide</div>
+      <div class="cbet-grid">
+        <div class="cbet-card cbet-dry">
+          <div class="cbet-type">Dry Board</div>
+          <div class="cbet-size" id="cbetDry">--</div>
+          <div class="cbet-freq">Freq: 70-80%</div>
+        </div>
+        <div class="cbet-card cbet-wet">
+          <div class="cbet-type">Wet Board</div>
+          <div class="cbet-size" id="cbetWet">--</div>
+          <div class="cbet-freq">Freq: 30-40%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Reference -->
+    <div class="quickref">
+    <div class="section-title">Quick Reference</div>
+    <div class="quickref-row">
+      <span class="quickref-label">Dead money per pot</span>
+      <span class="quickref-value" id="deadMoney">--</span>
+    </div>
+    <div class="quickref-row">
+      <span class="quickref-label">Min-raise needs to work</span>
+      <span class="quickref-value" id="stealMath">--</span>
+    </div>
+    <div class="quickref-row">
+      <span class="quickref-label">Orbits left (starting)</span>
+      <span class="quickref-value" id="orbitsLeft">--</span>
+    </div>
+    <div class="quickref-row">
+      <span class="quickref-label">BB defense vs BTN</span>
+      <span class="quickref-value">50%+</span>
+    </div>
+    <div class="quickref-row">
+      <span class="quickref-label">BB defense vs CO</span>
+      <span class="quickref-value">40-45%</span>
+    </div>
+    <div class="quickref-row">
+      <span class="quickref-label">BB defense vs EP</span>
+      <span class="quickref-value">25-30%</span>
+    </div>
+  </div>
+  </div><!-- end tabStrategy -->
+</div>
+
+<!-- ===== SET LEVEL MODAL ===== -->
+<div class="modal-overlay" id="levelModal">
+  <div class="modal">
+    <h3>Set Level</h3>
+    <div class="level-grid" id="levelGrid"></div>
+    <button class="modal-close" onclick="hideSetLevel()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const LEVELS = [
+  { level:1,  sb:100,    bb:200,     ante:200 },
+  { level:2,  sb:200,    bb:300,     ante:300 },
+  { level:3,  sb:200,    bb:400,     ante:400 },
+  { level:4,  sb:300,    bb:500,     ante:500 },
+  { level:5,  sb:300,    bb:600,     ante:600 },
+  { level:6,  sb:400,    bb:800,     ante:800 },
+  { level:7,  sb:500,    bb:1000,    ante:1000 },
+  { level:8,  sb:600,    bb:1200,    ante:1200 },
+  { level:9,  sb:1000,   bb:1500,    ante:1500 },
+  { level:10, sb:1000,   bb:2000,    ante:2000 },
+  { level:11, sb:1500,   bb:3000,    ante:3000 },
+  { level:12, sb:2000,   bb:4000,    ante:4000 },
+  { level:13, sb:3000,   bb:5000,    ante:5000 },
+  { level:14, sb:3000,   bb:6000,    ante:6000 },
+  { level:15, sb:4000,   bb:8000,    ante:8000 },
+  { level:16, sb:5000,   bb:10000,   ante:10000 },
+  { level:17, sb:6000,   bb:12000,   ante:12000 },
+  { level:18, sb:10000,  bb:15000,   ante:15000 },
+  { level:19, sb:10000,  bb:20000,   ante:20000 },
+  { level:20, sb:15000,  bb:30000,   ante:30000 },
+  { level:21, sb:20000,  bb:40000,   ante:40000 },
+  { level:22, sb:25000,  bb:50000,   ante:50000 },
+  { level:23, sb:30000,  bb:60000,   ante:60000 },
+  { level:24, sb:40000,  bb:80000,   ante:80000 },
+  { level:25, sb:50000,  bb:100000,  ante:100000 },
+  { level:26, sb:75000,  bb:125000,  ante:125000 },
+  { level:27, sb:75000,  bb:150000,  ante:150000 },
+];
+
+const LEVEL_DURATION = 30 * 60; // 30 min in seconds
+const BREAK_DURATION = 15 * 60; // 15 min in seconds
+const BREAK_AFTER = new Set([4, 8, 12, 16, 20, 24]);
+const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+const POSITIONS = ['UTG','MP','HJ','CO','BTN','SB','BB'];
+
+let selectedPosition = 'CO';
+let currentLevel = 1;
+let onBreak = false;
+let chartMode = 'open'; // 'open' or '3bet'
+
+// ==================== SCHEDULE ====================
+function buildSchedule() {
+  const schedule = [];
+  let time = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    const lvl = LEVELS[i];
+    schedule.push({ type:'level', level:lvl.level, start:time, end:time+LEVEL_DURATION, data:lvl });
+    time += LEVEL_DURATION;
+    if (BREAK_AFTER.has(lvl.level)) {
+      schedule.push({ type:'break', afterLevel:lvl.level, start:time, end:time+BREAK_DURATION });
+      time += BREAK_DURATION;
+    }
+  }
+  return schedule;
+}
+
+const SCHEDULE = buildSchedule();
+
+function getEventAtTime(elapsed) {
+  for (let i = SCHEDULE.length - 1; i >= 0; i--) {
+    if (elapsed >= SCHEDULE[i].start) return { ...SCHEDULE[i], index: i };
+  }
+  return { ...SCHEDULE[0], index: 0 };
+}
+
+// ==================== TIMER STATE ====================
+let timerState = {
+  startTime: null,
+  pauseElapsed: null,
+  running: false,
+};
+
+function saveTimerState() {
+  localStorage.setItem('poker_timer', JSON.stringify(timerState));
+}
+function loadTimerState() {
+  const saved = localStorage.getItem('poker_timer');
+  if (saved) {
+    try { timerState = JSON.parse(saved); return true; }
+    catch(e) { return false; }
+  }
+  return false;
+}
+
+function getElapsed() {
+  if (!timerState.startTime) return 0;
+  if (timerState.pauseElapsed !== null) return timerState.pauseElapsed;
+  return (Date.now() - timerState.startTime) / 1000;
+}
+
+function startTournament() {
+  timerState.startTime = Date.now();
+  timerState.pauseElapsed = null;
+  timerState.running = true;
+  saveTimerState();
+  showApp();
+}
+
+function resumeTournament() {
+  timerState.running = true;
+  if (timerState.pauseElapsed !== null) {
+    timerState.startTime = Date.now() - (timerState.pauseElapsed * 1000);
+    timerState.pauseElapsed = null;
+  }
+  saveTimerState();
+  showApp();
+}
+
+function togglePause() {
+  if (timerState.pauseElapsed !== null) {
+    // Resume
+    timerState.startTime = Date.now() - (timerState.pauseElapsed * 1000);
+    timerState.pauseElapsed = null;
+    timerState.running = true;
+  } else {
+    // Pause
+    timerState.pauseElapsed = getElapsed();
+    timerState.running = false;
+  }
+  saveTimerState();
+  updatePauseButton();
+}
+
+function updatePauseButton() {
+  const btn = document.getElementById('pauseBtn');
+  if (timerState.pauseElapsed !== null) {
+    btn.textContent = 'Resume';
+    btn.className = 'timer-btn resume';
+  } else {
+    btn.textContent = 'Pause';
+    btn.className = 'timer-btn pause';
+  }
+}
+
+function setLevelManual(targetLevel) {
+  const event = SCHEDULE.find(e => e.type === 'level' && e.level === targetLevel);
+  if (event) {
+    const newElapsed = event.start;
+    if (timerState.pauseElapsed !== null) {
+      timerState.pauseElapsed = newElapsed;
+    } else {
+      timerState.startTime = Date.now() - (newElapsed * 1000);
+    }
+    saveTimerState();
+  }
+  hideSetLevel();
+  updateAll();
+}
+
+// ==================== UI ====================
+function showApp() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  buildPositionTabs();
+  updatePauseButton();
+  updateAll();
+  setInterval(updateTimer, 1000);
+}
+
+function showSetLevel() {
+  const grid = document.getElementById('levelGrid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 27; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'level-btn' + (i === currentLevel ? ' current' : '');
+    btn.textContent = i;
+    btn.onclick = () => setLevelManual(i);
+    grid.appendChild(btn);
+  }
+  document.getElementById('levelModal').classList.add('visible');
+}
+
+function hideSetLevel() {
+  document.getElementById('levelModal').classList.remove('visible');
+}
+
+function buildPositionTabs() {
+  const container = document.getElementById('positionTabs');
+  container.innerHTML = '';
+  POSITIONS.forEach(pos => {
+    const btn = document.createElement('button');
+    btn.className = 'pos-tab' + (pos === selectedPosition ? ' active' : '');
+    btn.textContent = pos;
+    btn.onclick = () => {
+      selectedPosition = pos;
+      document.querySelectorAll('.pos-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      renderHandChart();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function formatNumber(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function formatTime(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = Math.floor(totalSeconds % 60);
+  return m.toString().padStart(2,'0') + ':' + s.toString().padStart(2,'0');
+}
+
+let lastWarningFired = 0;
+
+let prevLevel = 0;
+function updateTimer() {
+  const elapsed = getElapsed();
+  const event = getEventAtTime(elapsed);
+
+  if (event.type === 'level') {
+    const levelChanged = currentLevel !== event.level;
+    currentLevel = event.level;
+    onBreak = false;
+    if (levelChanged) {
+      prevLevel = currentLevel;
+      updateStrategy();
+      renderHandChart();
+    }
+    const remaining = event.end - elapsed;
+    const progress = (event.end - elapsed) / LEVEL_DURATION;
+    const lvl = event.data;
+
+    document.getElementById('levelLabel').textContent = 'Level';
+    document.getElementById('levelNumber').textContent = lvl.level;
+    document.getElementById('blindsDisplay').textContent =
+      formatNumber(lvl.sb) + ' / ' + formatNumber(lvl.bb) + ' (' + formatNumber(lvl.ante) + ')';
+
+    const timeEl = document.getElementById('timerTime');
+    timeEl.textContent = formatTime(Math.max(0, remaining));
+    const isWarning = remaining <= 60 && remaining > 0;
+    timeEl.className = 'time' + (isWarning ? ' warning' : '');
+
+    const fill = document.getElementById('progressFill');
+    fill.style.width = (progress * 100) + '%';
+    fill.className = 'progress-fill' + (isWarning ? ' warning' : '');
+
+    document.getElementById('timerStatus').textContent =
+      timerState.pauseElapsed !== null ? 'Paused' : 'Running';
+
+    // 1-minute warning vibration
+    if (isWarning && remaining > 58 && remaining < 62 && Date.now() - lastWarningFired > 30000) {
+      lastWarningFired = Date.now();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    // Next level info
+    const nextIdx = event.index + 1;
+    const nextEl = document.getElementById('nextLevelDisplay');
+    if (nextIdx < SCHEDULE.length) {
+      const next = SCHEDULE[nextIdx];
+      if (next.type === 'break') {
+        nextEl.innerHTML = 'Next: <span>15 min break</span>';
+      } else {
+        const nd = next.data;
+        nextEl.innerHTML = 'Next: <span>' + formatNumber(nd.sb) + ' / ' + formatNumber(nd.bb) + ' (' + formatNumber(nd.ante) + ')</span>';
+      }
+    } else {
+      nextEl.innerHTML = '<span>Final level</span>';
+    }
+
+    document.getElementById('breakBanner').classList.remove('visible');
+
+  } else if (event.type === 'break') {
+    onBreak = true;
+    const remaining = event.end - elapsed;
+
+    document.getElementById('levelLabel').textContent = 'After Level ' + event.afterLevel;
+    document.getElementById('levelNumber').textContent = 'BRK';
+
+    const timeEl = document.getElementById('timerTime');
+    timeEl.textContent = formatTime(Math.max(0, remaining));
+    timeEl.className = 'time on-break';
+
+    const progress = (event.end - elapsed) / BREAK_DURATION;
+    const fill = document.getElementById('progressFill');
+    fill.style.width = (progress * 100) + '%';
+    fill.className = 'progress-fill on-break';
+
+    document.getElementById('timerStatus').textContent =
+      timerState.pauseElapsed !== null ? 'Paused' : 'Break';
+    document.getElementById('blindsDisplay').textContent = 'Break Time';
+
+    const nextIdx = event.index + 1;
+    const nextEl = document.getElementById('nextLevelDisplay');
+    if (nextIdx < SCHEDULE.length && SCHEDULE[nextIdx].type === 'level') {
+      const nd = SCHEDULE[nextIdx].data;
+      nextEl.innerHTML = 'Next: <span>Level ' + nd.level + ' - ' + formatNumber(nd.sb) + '/' + formatNumber(nd.bb) + '</span>';
+      if (currentLevel !== nd.level) {
+        currentLevel = nd.level;
+        updateStrategy();
+        renderHandChart();
+      }
+    }
+
+    const banner = document.getElementById('breakBanner');
+    banner.classList.add('visible');
+    document.getElementById('breakText').textContent = 'Break - ' + formatTime(Math.max(0, remaining));
+
+    const bb = getCurrentBB();
+    const tips = [];
+    tips.push('Hydrate and eat something with protein.');
+    if (bb < 20) tips.push('Review push/fold ranges for your stack.');
+    else if (bb < 40) tips.push('Plan your aggression targets for next level.');
+    else tips.push('Note player tendencies. Who is tight? Who is loose?');
+    document.getElementById('breakTips').textContent = tips.join(' ');
+  }
+}
+
+function getCurrentBB() {
+  const stack = parseInt(document.getElementById('stackInput').value) || 30000;
+  const lvlData = LEVELS[Math.min(currentLevel - 1, LEVELS.length - 1)];
+  return stack / lvlData.bb;
+}
+
+function updateAll() {
+  updateTimer();
+  updateStrategy();
+  renderHandChart();
+}
+
+function updateStrategy() {
+  const stack = parseInt(document.getElementById('stackInput').value) || 30000;
+  const lvlData = LEVELS[Math.min(currentLevel - 1, LEVELS.length - 1)];
+  const bb = stack / lvlData.bb;
+  const bbRound = Math.round(bb * 10) / 10;
+
+  // BB count
+  document.getElementById('bbCount').textContent = bbRound.toFixed(1);
+
+  // Orbit cost
+  const orbitCost = lvlData.sb + lvlData.bb + lvlData.ante;
+  document.getElementById('orbitCost').textContent = formatNumber(orbitCost);
+
+  // Phase
+  const phase = getPhase(bb);
+  const badge = document.getElementById('phaseBadge');
+  badge.textContent = phase.name;
+  badge.className = 'phase-badge phase-' + phase.class;
+
+  // Strategy tips
+  const tips = getStrategyTips(bb, currentLevel, lvlData);
+  const tipList = document.getElementById('tipList');
+  tipList.innerHTML = tips.map(t => '<li>' + t + '</li>').join('');
+
+  // Raise size
+  const raiseEl = document.getElementById('raiseSize');
+  if (bb < 12) {
+    raiseEl.textContent = 'Push or Fold (' + formatNumber(stack) + ' all-in)';
+  } else if (bb < 20) {
+    const shoveSize = stack;
+    const openSize = Math.round(lvlData.bb * 2.2);
+    raiseEl.textContent = 'Open to ' + formatNumber(openSize) + ' (2.2x) or Shove ' + formatNumber(shoveSize);
+  } else if (bb < 40) {
+    const openSize = Math.round(lvlData.bb * 2.2);
+    raiseEl.textContent = 'Open to ' + formatNumber(openSize) + ' (2.2x)';
+  } else {
+    const openSize = Math.round(lvlData.bb * 2.5);
+    raiseEl.textContent = 'Open to ' + formatNumber(openSize) + ' (2.5x)';
+  }
+
+  // C-bet sizes
+  const potEstimate = orbitCost; // rough pot after open + call
+  const dryBet = Math.round(potEstimate * 0.33 / 100) * 100;
+  const wetBet = Math.round(potEstimate * 0.66 / 100) * 100;
+  document.getElementById('cbetDry').textContent = '1/3 pot';
+  document.getElementById('cbetWet').textContent = '2/3 pot';
+
+  // Quick ref
+  const deadMoney = lvlData.sb + lvlData.bb + lvlData.ante;
+  document.getElementById('deadMoney').textContent = formatNumber(deadMoney);
+  const minRaise = lvlData.bb * 2;
+  const stealPct = Math.round((minRaise / (minRaise + deadMoney)) * 100);
+  document.getElementById('stealMath').textContent = stealPct + '% of the time';
+  const orbitsLeft = Math.round(stack / orbitCost * 10) / 10;
+  document.getElementById('orbitsLeft').textContent = orbitsLeft.toFixed(1);
+}
+
+function getPhase(bb) {
+  if (bb >= 50) return { name: 'OPENING', class: 'opening' };
+  if (bb >= 25) return { name: 'BUILD', class: 'build' };
+  if (bb >= 15) return { name: 'GRIND', class: 'grind' };
+  if (bb >= 8)  return { name: 'PUSH/FOLD', class: 'push' };
+  return { name: 'DESPERATE', class: 'desperate' };
+}
+
+function getStrategyTips(bb, level, lvlData) {
+  const tips = [];
+  const deadMoney = lvlData.sb + lvlData.bb + lvlData.ante;
+
+  if (bb >= 60) {
+    tips.push('Controlled aggression. Set mine with small pairs, play suited connectors in position.');
+    tips.push('Small c-bets on dry boards (1/3 pot). Value bet relentlessly - don\'t slow-play.');
+    tips.push('Don\'t stack off with one pair. Pot control with medium-strength hands.');
+  } else if (bb >= 40) {
+    tips.push('Widen CO/BTN opens. Dead money is now worth stealing (' + formatNumber(deadMoney) + ').');
+    tips.push('3-bet light vs loose LP openers. Target players who open wide but fold to 3-bets.');
+    tips.push('Still playing postflop poker. Avoid unnecessary big pots without big hands.');
+  } else if (bb >= 25) {
+    tips.push('Chip accumulation phase. Every steal matters. Open every unopened CO/BTN pot.');
+    tips.push('Min-raise (2x) to risk less. 3-bet medium stacks who can\'t afford to play back.');
+    tips.push('Watch for re-steal spots. Shove over loose openers with A9s+, 77+, KQs.');
+  } else if (bb >= 15) {
+    tips.push('Selective shove spots. Push with strong hands, fold the rest. No open-limping.');
+    tips.push('Shove BEFORE your BB hits. BBA devastates short stacks - act now.');
+    tips.push('Target medium stacks who are playing scared. They\'ll fold to preserve their cash.');
+  } else if (bb >= 8) {
+    tips.push('Push/fold only. Any ace, any pair, any two broadways from most positions.');
+    tips.push('URGENT: Shove before your big blind! BBA will destroy your stack.');
+    tips.push('Your fold equity is fading fast. Pick a hand and go with it.');
+  } else {
+    tips.push('DESPERATE. Shove any Ace, pair, broadway, suited King, suited connector.');
+    tips.push('You need a double-up immediately. Don\'t wait for a premium - it won\'t come in time.');
+  }
+
+  // Contextual tips
+  if (level >= 7 && level <= 10) {
+    tips.push('Re-entry window closing. Players will tighten - increase steal frequency.');
+  }
+  if (level >= 11 && level <= 14 && bb > 20) {
+    tips.push('Approaching bubble territory. Apply max pressure with your big stack.');
+  }
+
+  return tips;
+}
+
+// ==================== HAND CHART ====================
+function switchTab(tab) {
+  document.querySelectorAll('.main-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === tab);
+  });
+  document.getElementById('tabCharts').style.display = tab === 'charts' ? 'block' : 'none';
+  document.getElementById('tabStrategy').style.display = tab === 'strategy' ? 'block' : 'none';
+}
+
+function setMode(mode) {
+  chartMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const ctx = document.getElementById('modeContext');
+  if (mode === 'open') {
+    ctx.textContent = '';
+  } else {
+    if (selectedPosition === 'UTG') {
+      ctx.textContent = 'UTG acts first — use opening range or fold to a 3-bet';
+    } else {
+      ctx.textContent = 'Your 3-bet, call, fold range when facing an open raise';
+    }
+  }
+  renderHandChart();
+}
+
+// ===== 3-BET RANGES (vs Raise) =====
+function get3BetAction(bb, pos, r, c) {
+  const isPair = r === c;
+  const isSuited = r < c;
+  const isOffsuit = r > c;
+  const hi = Math.min(r, c);
+  const lo = Math.max(r, c);
+
+  // UTG acts first — no 3-bet range (they open)
+  if (pos === 'UTG') return 0;
+
+  // ===== SHORT STACK 3-BET (under 20 BB) — shove or fold =====
+  if (bb < 20) {
+    // When short, 3-bet = shove. Ranges similar to push/fold but tighter since facing a raise
+    if (pos === 'MP') {
+      if (isPair && hi <= 4) return 3; // TT+
+      if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+      if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+      return 0;
+    }
+    if (pos === 'HJ') {
+      if (isPair && hi <= 5) return 3; // 99+
+      if (isSuited && hi === 0 && lo <= 3) return 3; // AJs+
+      if (isOffsuit && hi === 0 && lo <= 2) return 3; // AQo+
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+      return 0;
+    }
+    if (pos === 'CO') {
+      if (isPair && hi <= 5) return 3; // 99+
+      if (isSuited && hi === 0 && lo <= 3) return 3; // AJs+
+      if (isOffsuit && hi === 0 && lo <= 2) return 3; // AQo+
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+      if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s bluff
+      return 0;
+    }
+    if (pos === 'BTN') {
+      if (isPair && hi <= 6) return 3; // 88+
+      if (isSuited && hi === 0 && lo <= 4) return 3; // ATs+
+      if (isOffsuit && hi === 0 && lo <= 2) return 3; // AQo+
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+      if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s bluff
+      return 0;
+    }
+    if (pos === 'SB') {
+      if (isPair && hi <= 6) return 3; // 88+
+      if (isSuited && hi === 0 && lo <= 4) return 3; // ATs+
+      if (isOffsuit && hi === 0 && lo <= 3) return 3; // AJo+
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+      if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s bluff
+      return 0;
+    }
+    if (pos === 'BB') {
+      if (isPair && hi <= 5) return 3; // 99+ shove
+      if (isSuited && hi === 0 && lo <= 3) return 3; // AJs+
+      if (isOffsuit && hi === 0 && lo <= 2) return 3; // AQo+
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+      // Call shoves wider
+      if (isPair && hi <= 8) return 2; // 66+
+      if (isSuited && hi === 0 && lo <= 5) return 2; // A9s+
+      if (isOffsuit && hi === 0 && lo <= 4) return 2; // ATo+
+      if (isSuited && hi === 1 && lo <= 3) return 2; // KJs+
+      return 0;
+    }
+  }
+
+  // ===== DEEP/MEDIUM 3-BET RANGES (20+ BB) =====
+  // MP vs UTG open (very tight)
+  if (pos === 'MP') {
+    if (isPair && hi <= 2) return 3; // QQ+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+ (3-bet)
+    if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+    // Call
+    if (isPair && hi <= 5) return 2; // 99-JJ
+    if (isSuited && hi === 0 && lo <= 4) return 2; // ATs-AJs
+    if (isSuited && hi === 1 && lo === 2) return 2; // KQs
+    return 0;
+  }
+
+  // HJ vs EP/MP open
+  if (pos === 'HJ') {
+    if (isPair && hi <= 2) return 3; // QQ+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+    if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s bluff
+    // Call
+    if (isPair && hi <= 7) return 2; // 77-JJ
+    if (isSuited && hi === 0 && lo <= 5) return 2; // A9s-AJs
+    if (isSuited && hi === 1 && lo <= 3) return 2; // KJs+
+    if (isSuited && hi === 2 && lo === 3) return 2; // QJs
+    return 0;
+  }
+
+  // CO vs MP/HJ open
+  if (pos === 'CO') {
+    // 3-bet value
+    if (isPair && hi <= 3) return 3; // JJ+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+    if (isOffsuit && hi === 0 && lo <= 1) return 3; // AKo
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    if (isSuited && hi === 1 && lo === 9) return 3; // K5s bluff
+    // Call
+    if (isPair && hi <= 9) return 2; // 55-TT
+    if (isSuited && hi === 0 && lo <= 5) return 2; // A9s-AJs
+    if (isOffsuit && hi === 0 && lo <= 3) return 2; // AJo-AQo
+    if (isSuited && hi === 1 && lo <= 3) return 2; // KJs+
+    if (isSuited && hi === 2 && lo === 3) return 2; // QJs
+    if (isSuited && hi === 3 && lo === 4) return 2; // JTs
+    if (isSuited && hi === 4 && lo === 5) return 2; // T9s
+    if (isSuited && hi === 5 && lo === 6) return 2; // 98s
+    if (isSuited && hi === 6 && lo === 7) return 2; // 87s
+    if (isSuited && hi === 7 && lo === 8) return 2; // 76s
+    return 0;
+  }
+
+  // BTN vs CO/HJ open (widest 3-bet)
+  if (pos === 'BTN') {
+    // 3-bet value
+    if (isPair && hi <= 4) return 3; // TT+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+    if (isOffsuit && hi === 0 && lo <= 1) return 3; // AKo
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+    if (isSuited && hi === 6 && lo === 7) return 3; // 87s bluff
+    if (isSuited && hi === 7 && lo === 8) return 3; // 76s bluff
+    // Call
+    if (isPair && hi <= 10) return 2; // 44-99
+    if (isSuited && hi === 0 && lo <= 7) return 2; // A7s-AJs
+    if (isOffsuit && hi === 0 && lo <= 4) return 2; // ATo-AQo
+    if (isSuited && hi === 1 && lo <= 4) return 2; // KTs-KJs
+    if (isOffsuit && hi === 1 && lo === 2) return 2; // KQo
+    if (isSuited && hi === 2 && lo <= 4) return 2; // QTs+
+    if (isSuited && hi === 3 && lo === 4) return 2; // JTs
+    if (isSuited && hi === 4 && lo === 5) return 2; // T9s
+    if (isSuited && hi === 5 && lo === 6) return 2; // 98s
+    if (isSuited && hi === 8 && lo === 9) return 2; // 65s
+    if (isSuited && hi === 9 && lo === 10) return 2; // 54s
+    return 0;
+  }
+
+  // SB vs any open (3-bet or fold, no flatting)
+  if (pos === 'SB') {
+    // 3-bet value
+    if (isPair && hi <= 5) return 3; // 99+
+    if (isSuited && hi === 0 && lo <= 3) return 3; // AJs+
+    if (isOffsuit && hi === 0 && lo <= 2) return 3; // AQo+
+    if (isSuited && hi === 1 && lo === 2) return 3; // KQs
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    if (isSuited && hi === 1 && lo === 9) return 3; // K5s
+    if (isSuited && hi === 7 && lo === 8) return 3; // 76s
+    // Fold everything else (no flatting from SB)
+    return 0;
+  }
+
+  // BB vs open (3-bet polar + defend wide)
+  if (pos === 'BB') {
+    // 3-bet value
+    if (isPair && hi <= 3) return 3; // JJ+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+    if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    if (isOffsuit && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5o-A2o bluff
+    if (isSuited && hi === 1 && lo === 9) return 3; // K5s
+    // Call/defend wide
+    if (isPair) return 2; // All other pairs
+    if (isSuited && hi === 0) return 2; // Remaining suited aces
+    if (isSuited && hi === 1) return 2; // All suited kings
+    if (isSuited && hi === 2 && lo <= 8) return 2; // Q6s+
+    if (isSuited && hi === 3 && lo <= 7) return 2; // J7s+
+    if (isSuited && hi === 4 && lo <= 7) return 2; // T7s+
+    if (isSuited && hi === 5 && lo <= 7) return 2; // 97s+
+    if (isSuited && hi === 6 && lo <= 8) return 2; // 86s+
+    if (isSuited && hi === 7 && lo <= 9) return 2; // 75s+
+    if (isSuited && hi === 8 && lo <= 10) return 2; // 64s+
+    if (isSuited && hi === 9 && lo === 10) return 2; // 54s
+    if (isOffsuit && hi === 0) return 2; // All Ax offsuit
+    if (isOffsuit && hi === 1 && lo <= 5) return 2; // K9o+
+    if (isOffsuit && hi === 2 && lo <= 5) return 2; // Q9o+
+    if (isOffsuit && hi === 3 && lo <= 5) return 2; // J9o+
+    if (isOffsuit && hi === 4 && lo === 5) return 2; // T9o
+    return 0;
+  }
+
+  return 0;
+}
+
+// ===== OPENING RANGES (First In) =====
+function getAction(bb, pos, r, c) {
+  const isPair = r === c;
+  const isSuited = r < c;
+  const isOffsuit = r > c;
+  const hi = Math.min(r, c);
+  const lo = Math.max(r, c);
+
+  // ===== DESPERATE (<10 BB) =====
+  if (bb < 10) {
+    // Shove very wide from all positions
+    if (pos === 'UTG') {
+      if (isPair) return 1;
+      if (hi === 0) return 1; // any Ace
+      if (isSuited && hi <= 1) return 1; // any suited King
+      if (lo <= 4) return 1; // any two broadways
+      if (isSuited && lo - hi <= 2 && hi >= 4) return 1; // suited connectors/gappers
+      return 0;
+    }
+    if (pos === 'MP' || pos === 'HJ') {
+      if (isPair) return 1;
+      if (hi === 0) return 1;
+      if (hi === 1) return 1; // any King
+      if (lo <= 4) return 1;
+      if (isSuited && lo - hi <= 2) return 1;
+      return 0;
+    }
+    if (pos === 'CO') {
+      if (isPair) return 1;
+      if (hi <= 1) return 1; // any Ace or King
+      if (lo <= 5) return 1; // broadways + 9
+      if (isSuited && lo - hi <= 3) return 1;
+      return 0;
+    }
+    if (pos === 'BTN' || pos === 'SB') {
+      if (isPair) return 1;
+      if (hi <= 2) return 1; // any A, K, Q
+      if (isSuited) return 1; // any two suited
+      if (lo <= 6) return 1; // high cards
+      return 0;
+    }
+    if (pos === 'BB') {
+      // Call shoves: pairs, aces, broadways
+      if (isPair) return 2;
+      if (hi === 0 && lo <= 6) return 2;
+      if (hi <= 2 && lo <= 4) return 2;
+      return 0;
+    }
+  }
+
+  // ===== PUSH/FOLD (10-20 BB) =====
+  if (bb < 20) {
+    if (pos === 'UTG') {
+      if (isPair && hi <= 7) return 1; // 77+
+      if (isSuited && hi === 0 && lo <= 4) return 1; // ATs+
+      if (isOffsuit && hi === 0 && lo <= 3) return 1; // AJo+
+      if (isSuited && hi === 1 && lo === 2) return 1; // KQs
+      return 0;
+    }
+    if (pos === 'MP') {
+      if (isPair && hi <= 8) return 1; // 66+
+      if (isSuited && hi === 0 && lo <= 5) return 1; // A9s+
+      if (isOffsuit && hi === 0 && lo <= 4) return 1; // ATo+
+      if (isSuited && hi === 1 && lo <= 3) return 1; // KJs+
+      if (isOffsuit && hi === 1 && lo === 2) return 1; // KQo
+      return 0;
+    }
+    if (pos === 'HJ') {
+      if (isPair && hi <= 9) return 1; // 55+
+      if (isSuited && hi === 0 && lo <= 7) return 1; // A7s+
+      if (isOffsuit && hi === 0 && lo <= 5) return 1; // A9o+
+      if (isSuited && hi === 1 && lo <= 4) return 1; // KTs+
+      if (isOffsuit && hi === 1 && lo <= 3) return 1; // KJo+
+      if (isSuited && hi === 2 && lo === 3) return 1; // QJs
+      return 0;
+    }
+    if (pos === 'CO') {
+      if (isPair && hi <= 11) return 1; // 33+
+      if (isSuited && hi === 0) return 1; // A2s+
+      if (isOffsuit && hi === 0 && lo <= 7) return 1; // A7o+
+      if (isSuited && hi === 1 && lo <= 5) return 1; // K9s+
+      if (isOffsuit && hi === 1 && lo <= 4) return 1; // KTo+
+      if (isSuited && hi === 2 && lo <= 4) return 1; // QTs+
+      if (isSuited && hi === 3 && lo === 4) return 1; // JTs
+      if (isSuited && hi === 4 && lo === 5) return 1; // T9s
+      return 0;
+    }
+    if (pos === 'BTN') {
+      if (isPair) return 1; // All pairs
+      if (hi === 0) return 1; // Any ace
+      if (isSuited && hi === 1 && lo <= 9) return 1; // K5s+
+      if (isOffsuit && hi === 1 && lo <= 5) return 1; // K9o+
+      if (isSuited && hi === 2 && lo <= 6) return 1; // Q8s+
+      if (isOffsuit && hi === 2 && lo <= 4) return 1; // QTo+
+      if (isSuited && hi === 3 && lo <= 6) return 1; // J8s+
+      if (isSuited && hi === 4 && lo <= 6) return 1; // T8s+
+      if (isSuited && hi === 5 && lo <= 7) return 1; // 97s+
+      return 0;
+    }
+    if (pos === 'SB') {
+      // Very wide shove
+      if (isPair) return 1;
+      if (hi === 0) return 1; // Any ace
+      if (hi === 1) return 1; // Any king
+      if (isSuited && hi === 2) return 1; // Any suited queen
+      if (isOffsuit && hi === 2 && lo <= 5) return 1; // Q9o+
+      if (isSuited && hi <= 4) return 1; // Suited down to T
+      if (isOffsuit && hi === 3 && lo <= 5) return 1; // J9o+
+      if (isSuited && hi === 5 && lo <= 7) return 1; // 97s+
+      if (isSuited && hi === 6 && lo <= 8) return 1; // 86s+
+      if (isSuited && hi === 7 && lo <= 9) return 1; // 75s+
+      return 0;
+    }
+    if (pos === 'BB') {
+      // Call shoves
+      if (isPair && hi <= 7) return 2; // 77+
+      if (isPair && hi <= 4) return 2; // TT+ call wider
+      if (hi === 0 && lo <= 4) return 2; // ATs+ / AJo+
+      if (isSuited && hi === 0 && lo <= 4) return 2;
+      if (isOffsuit && hi === 0 && lo <= 3) return 2;
+      if (isSuited && hi === 1 && lo === 2) return 2; // KQs
+      return 0;
+    }
+  }
+
+  // ===== MEDIUM (20-40 BB) =====
+  if (bb < 40) {
+    if (pos === 'UTG') {
+      if (isPair && hi <= 6) return 1; // 88+
+      if (isSuited && hi === 0 && lo <= 4) return 1; // ATs+
+      if (isSuited && hi === 1 && lo === 2) return 1; // KQs
+      if (isOffsuit && hi === 0 && lo <= 3) return 1; // AJo+
+      return 0;
+    }
+    if (pos === 'MP') {
+      if (isPair && hi <= 8) return 1; // 66+
+      if (isSuited && hi === 0 && lo <= 5) return 1; // A9s+
+      if (isSuited && hi === 1 && lo <= 3) return 1; // KJs+
+      if (isSuited && hi === 2 && lo === 3) return 1; // QJs
+      if (isOffsuit && hi === 0 && lo <= 4) return 1; // ATo+
+      if (isOffsuit && hi === 1 && lo === 2) return 1; // KQo
+      return 0;
+    }
+    if (pos === 'HJ') {
+      if (isPair && hi <= 9) return 1; // 55+
+      if (isSuited && hi === 0 && lo <= 5) return 1; // A9s+
+      if (isSuited && hi === 1 && lo <= 3) return 1; // KJs+
+      if (isSuited && hi === 2 && lo === 3) return 1; // QJs
+      if (isSuited && hi === 3 && lo === 4) return 1; // JTs
+      if (isOffsuit && hi === 0 && lo <= 4) return 1; // ATo+
+      if (isOffsuit && hi === 1 && lo === 2) return 1; // KQo
+      return 0;
+    }
+    if (pos === 'CO') {
+      if (isPair) return 1; // All pairs
+      if (isSuited && hi === 0) return 1; // All suited aces
+      if (isSuited && hi === 1 && lo <= 5) return 1; // K9s+
+      if (isSuited && hi === 2 && lo <= 4) return 1; // QTs+
+      if (isSuited && hi === 3 && lo === 4) return 1; // JTs
+      if (isSuited && hi === 4 && lo === 5) return 1; // T9s
+      if (isSuited && hi === 5 && lo === 6) return 1; // 98s
+      if (isSuited && hi === 6 && lo === 7) return 1; // 87s
+      if (isSuited && hi === 7 && lo === 8) return 1; // 76s
+      if (isSuited && hi === 8 && lo === 9) return 1; // 65s
+      if (isOffsuit && hi === 0 && lo <= 6) return 1; // A8o+
+      if (isOffsuit && hi === 1 && lo <= 4) return 1; // KTo+
+      if (isOffsuit && hi === 2 && lo <= 3) return 1; // QJo
+      return 0;
+    }
+    if (pos === 'BTN') {
+      if (isPair) return 1; // All pairs
+      if (isSuited && hi === 0) return 1; // All suited aces
+      if (isSuited && hi === 1 && lo <= 7) return 1; // K7s+
+      if (isSuited && hi === 2 && lo <= 6) return 1; // Q8s+
+      if (isSuited && hi === 3 && lo <= 6) return 1; // J8s+
+      if (isSuited && hi === 4 && lo <= 6) return 1; // T8s+
+      if (isSuited && hi === 5 && lo <= 7) return 1; // 97s+
+      if (isSuited && hi === 6 && lo <= 8) return 1; // 86s+
+      if (isSuited && hi === 7 && lo === 8) return 1; // 76s
+      if (isSuited && hi === 8 && lo === 9) return 1; // 65s
+      if (isSuited && hi === 9 && lo === 10) return 1; // 54s
+      if (isOffsuit && hi === 0) return 1; // All Ax offsuit
+      if (isOffsuit && hi === 1 && lo <= 5) return 1; // K9o+
+      if (isOffsuit && hi === 2 && lo <= 5) return 1; // Q9o+
+      if (isOffsuit && hi === 3 && lo <= 4) return 1; // JTo
+      return 0;
+    }
+    if (pos === 'SB') {
+      // 3-bet or fold
+      if (isPair && hi <= 5) return 3; // 99+ 3-bet
+      if (isPair && hi <= 7) return 1; // 77-88 shove/open
+      if (isSuited && hi === 0 && lo <= 4) return 3; // ATs+ 3-bet
+      if (isSuited && hi === 1 && lo === 2) return 3; // KQs 3-bet
+      if (isOffsuit && hi === 0 && lo <= 3) return 3; // AJo+ 3-bet
+      if (isSuited && hi === 0 && lo >= 9) return 3; // A5s-A2s bluff 3-bet
+      return 0;
+    }
+    if (pos === 'BB') {
+      // 3-bet strong hands
+      if (isPair && hi <= 3) return 3; // JJ+
+      if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+      if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+      if (isSuited && hi === 0 && lo >= 9) return 3; // A5s-A2s bluff
+      // Defend/call wide
+      if (isPair) return 2;
+      if (isSuited && hi === 0) return 2; // Suited aces
+      if (isSuited && hi === 1) return 2; // Suited kings
+      if (isSuited && hi === 2 && lo <= 7) return 2; // Q7s+
+      if (isSuited && hi === 3 && lo <= 7) return 2; // J7s+
+      if (isSuited && hi === 4 && lo <= 7) return 2; // T7s+
+      if (isSuited && hi === 5 && lo <= 7) return 2; // 97s+
+      if (isSuited && hi === 6 && lo <= 8) return 2; // 86s+
+      if (isSuited && hi === 7 && lo <= 9) return 2; // 75s+
+      if (isSuited && hi === 8 && lo === 9) return 2; // 65s
+      if (isOffsuit && hi === 0 && lo <= 6) return 2; // A8o+
+      if (isOffsuit && hi === 1 && lo <= 5) return 2; // K9o+
+      if (isOffsuit && hi === 2 && lo <= 5) return 2; // Q9o+
+      if (isOffsuit && hi === 3 && lo <= 5) return 2; // J9o+
+      if (isOffsuit && hi === 4 && lo === 5) return 2; // T9o
+      return 0;
+    }
+  }
+
+  // ===== DEEP (40+ BB) =====
+  if (pos === 'UTG') {
+    if (isPair && hi <= 7) return 1; // 77+
+    if (isSuited && hi === 0 && lo <= 4) return 1; // ATs+
+    if (isSuited && hi === 1 && lo === 2) return 1; // KQs
+    if (isOffsuit && hi === 0 && lo <= 3) return 1; // AJo+
+    return 0;
+  }
+  if (pos === 'MP') {
+    if (isPair && hi <= 9) return 1; // 55+
+    if (isSuited && hi === 0 && lo <= 5) return 1; // A9s+
+    if (isSuited && hi === 1 && lo <= 3) return 1; // KJs+
+    if (isSuited && hi === 2 && lo === 3) return 1; // QJs
+    if (isOffsuit && hi === 0 && lo <= 4) return 1; // ATo+
+    if (isOffsuit && hi === 1 && lo === 2) return 1; // KQo
+    return 0;
+  }
+  if (pos === 'HJ') {
+    if (isPair && hi <= 9) return 1; // 55+
+    if (isSuited && hi === 0 && lo <= 5) return 1; // A9s+
+    if (isSuited && hi === 1 && lo <= 3) return 1; // KJs+
+    if (isSuited && hi === 2 && lo === 3) return 1; // QJs
+    if (isSuited && hi === 3 && lo === 4) return 1; // JTs
+    if (isSuited && hi === 4 && lo === 5) return 1; // T9s
+    if (isOffsuit && hi === 0 && lo <= 4) return 1; // ATo+
+    if (isOffsuit && hi === 1 && lo === 2) return 1; // KQo
+    return 0;
+  }
+  if (pos === 'CO') {
+    if (isPair) return 1; // All pairs
+    if (isSuited && hi === 0) return 1; // All suited aces
+    if (isSuited && hi === 1 && lo <= 5) return 1; // K9s+
+    if (isSuited && hi === 2 && lo <= 4) return 1; // QTs+
+    if (isSuited && hi === 3 && lo === 4) return 1; // JTs
+    if (isSuited && hi === 4 && lo === 5) return 1; // T9s
+    if (isSuited && hi === 5 && lo === 6) return 1; // 98s
+    if (isSuited && hi === 6 && lo === 7) return 1; // 87s
+    if (isSuited && hi === 7 && lo === 8) return 1; // 76s
+    if (isSuited && hi === 8 && lo === 9) return 1; // 65s
+    // Suited gappers
+    if (isSuited && hi === 7 && lo === 9) return 1; // 75s
+    if (isSuited && hi === 6 && lo === 8) return 1; // 86s
+    if (isSuited && hi === 5 && lo === 7) return 1; // 97s
+    if (isSuited && hi === 4 && lo === 6) return 1; // T8s
+    if (isOffsuit && hi === 0 && lo <= 6) return 1; // A8o+
+    if (isOffsuit && hi === 1 && lo <= 4) return 1; // KTo+
+    return 0;
+  }
+  if (pos === 'BTN') {
+    if (isPair) return 1; // All pairs
+    if (isSuited && hi === 0) return 1; // All suited aces
+    if (isSuited && hi === 1 && lo <= 9) return 1; // K5s+
+    if (isSuited && hi === 2 && lo <= 6) return 1; // Q8s+
+    if (isSuited && hi === 3 && lo <= 6) return 1; // J8s+
+    if (isSuited && hi === 4 && lo <= 6) return 1; // T8s+
+    if (isSuited && hi === 5 && lo <= 7) return 1; // 97s+
+    if (isSuited && hi === 6 && lo <= 8) return 1; // 86s+
+    if (isSuited && hi === 7 && lo === 8) return 1; // 76s
+    if (isSuited && hi === 8 && lo === 9) return 1; // 65s
+    if (isSuited && hi === 9 && lo === 10) return 1; // 54s
+    if (isOffsuit && hi === 0) return 1; // All Ax offsuit
+    if (isOffsuit && hi === 1 && lo <= 5) return 1; // K9o+
+    if (isOffsuit && hi === 2 && lo <= 5) return 1; // Q9o+
+    if (isOffsuit && hi === 3 && lo <= 5) return 1; // J9o+
+    if (isOffsuit && hi === 4 && lo === 5) return 1; // T9o
+    return 0;
+  }
+  if (pos === 'SB') {
+    // 3-bet or fold
+    if (isPair && hi <= 6) return 3; // 88+ 3-bet
+    if (isSuited && hi === 0 && lo <= 4) return 3; // ATs+ 3-bet
+    if (isSuited && hi === 1 && lo === 2) return 3; // KQs 3-bet
+    if (isOffsuit && hi === 0 && lo <= 3) return 3; // AJo+ 3-bet
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    return 0;
+  }
+  if (pos === 'BB') {
+    // 3-bet strong
+    if (isPair && hi <= 3) return 3; // JJ+
+    if (isSuited && hi === 0 && lo <= 2) return 3; // AQs+
+    if (isOffsuit && hi === 0 && lo === 1) return 3; // AKo
+    // 3-bet bluffs
+    if (isSuited && hi === 0 && lo >= 9 && lo <= 12) return 3; // A5s-A2s
+    // Defend/call wide
+    if (isPair) return 2; // All remaining pairs
+    if (isSuited && hi === 0) return 2; // Remaining suited aces
+    if (isSuited && hi === 1) return 2; // All suited kings
+    if (isSuited && hi === 2 && lo <= 8) return 2; // Q6s+
+    if (isSuited && hi === 3 && lo <= 7) return 2; // J7s+
+    if (isSuited && hi === 4 && lo <= 7) return 2; // T7s+
+    if (isSuited && hi === 5 && lo <= 7) return 2; // 97s+
+    if (isSuited && hi === 6 && lo <= 8) return 2; // 86s+
+    if (isSuited && hi === 7 && lo <= 9) return 2; // 75s+
+    if (isSuited && hi === 8 && lo <= 10) return 2; // 64s+
+    if (isSuited && hi === 9 && lo === 10) return 2; // 54s
+    if (isOffsuit && hi === 0) return 2; // All offsuit aces
+    if (isOffsuit && hi === 1 && lo <= 5) return 2; // K9o+
+    if (isOffsuit && hi === 2 && lo <= 5) return 2; // Q9o+
+    if (isOffsuit && hi === 3 && lo <= 5) return 2; // J9o+
+    if (isOffsuit && hi === 4 && lo === 5) return 2; // T9o
+    return 0;
+  }
+
+  return 0;
+}
+
+function renderHandChart() {
+  const stack = parseInt(document.getElementById('stackInput').value) || 30000;
+  const lvlData = LEVELS[Math.min(currentLevel - 1, LEVELS.length - 1)];
+  const bb = stack / lvlData.bb;
+
+  const grid = document.getElementById('handGrid');
+  grid.innerHTML = '';
+
+  // Corner cell (empty)
+  const corner = document.createElement('div');
+  corner.className = 'grid-header';
+  grid.appendChild(corner);
+
+  // Column headers
+  for (let c = 0; c < 13; c++) {
+    const h = document.createElement('div');
+    h.className = 'grid-header';
+    h.textContent = RANKS[c];
+    grid.appendChild(h);
+  }
+
+  // Rows
+  for (let r = 0; r < 13; r++) {
+    // Row header
+    const rh = document.createElement('div');
+    rh.className = 'grid-header';
+    rh.textContent = RANKS[r];
+    grid.appendChild(rh);
+
+    for (let c = 0; c < 13; c++) {
+      const cell = document.createElement('div');
+      const action = chartMode === '3bet'
+        ? get3BetAction(bb, selectedPosition, r, c)
+        : getAction(bb, selectedPosition, r, c);
+      cell.className = 'grid-cell action-' + action;
+
+      // Label
+      let label;
+      if (r === c) {
+        label = RANKS[r] + RANKS[c];
+      } else if (r < c) {
+        label = RANKS[r] + RANKS[c] + 's';
+      } else {
+        label = RANKS[c] + RANKS[r] + 'o';
+      }
+      cell.textContent = label;
+      grid.appendChild(cell);
+    }
+  }
+}
+
+// ==================== INPUT HANDLING ====================
+document.getElementById('stackInput').addEventListener('input', function() {
+  updateStrategy();
+  renderHandChart();
+});
+
+document.getElementById('stackInput').addEventListener('change', function() {
+  updateStrategy();
+  renderHandChart();
+});
+
+// ==================== INIT ====================
+function init() {
+  const hasSaved = loadTimerState();
+  if (hasSaved && timerState.startTime) {
+    document.getElementById('resumeBtn').style.display = 'block';
+  }
+}
+
+init();
+</script>
+</body>
+</html>
